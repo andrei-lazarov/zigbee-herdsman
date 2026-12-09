@@ -28,6 +28,7 @@ import type {
 } from "../tstype";
 import Endpoint, {type BindInternal} from "./endpoint";
 import Entity from "./entity";
+import { ManufacturerCode } from "../../zspec/zcl";
 
 const NS = "zh:controller:device";
 
@@ -41,6 +42,7 @@ const INTERVIEW_GENBASIC_ATTRIBUTES = [
     "hwVersion",
     "dateCode",
     "swBuildId",
+    "productCode",
 ] as const;
 
 const GEN_BASIC_CLUSTER_ID = Zcl.Clusters.genBasic.ID;
@@ -1068,6 +1070,10 @@ export class Device extends Entity<ControllerEventMap> {
 
         const coordinator = Device.byType("Coordinator")[0];
         const genBasicAttrs = new Set(INTERVIEW_GENBASIC_ATTRIBUTES);
+        if (this._manufacturerID !== ManufacturerCode.IKEA_OF_SWEDEN) {
+            // only spotted on IKEA devices, useful in fingerprint
+            genBasicAttrs.delete("productCode");
+        }
 
         for (const endpoint of this._endpoints) {
             await endpoint.updateSimpleDescriptor();
